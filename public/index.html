@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NOVA AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&display=swap">
+<style>
+:root{--bg:#0a0c13;--side:#0e111a;--panel:#131723;--panel2:#181d2b;--ink:#eceefa;--mute:#8a90a8;--line:#222839;--blue:#5b8cff;--purple:#9a6bff;--grad:linear-gradient(135deg,#5b8cff,#9a6bff);--user:#1c2342;--warn:#ffb86b;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme="light"]{--bg:#f5f6fb;--side:#fff;--panel:#fff;--panel2:#eff1f9;--ink:#171a2b;--mute:#667089;--line:#e0e3f0;--user:#e6ecff;--warn:#b45f06;color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.6 "Sora",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+#root,.app{height:100%}
+.app{display:flex;overflow:hidden}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.ib{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:var(--mute);transition:background .15s,color .15s}
+.ib:hover{background:var(--panel2);color:var(--ink)}
+/* sidebar */
+.side{width:284px;background:var(--side);border-right:1px solid var(--line);flex-shrink:0;overflow:hidden;transition:width .25s ease}
+.side.closed{width:0;border-right-color:transparent}
+.side-in{width:284px;height:100%;display:flex;flex-direction:column;padding:14px 12px;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 6px 8px;font-weight:700;font-size:18px;letter-spacing:.02em}
+.brand svg{width:28px;height:28px}
+.newbtn{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:12px;background:var(--grad);color:#fff;font-weight:600;font-size:14px;transition:filter .15s,transform .1s}
+.newbtn:hover{filter:brightness(1.1)}.newbtn:active{transform:scale(.98)}
+.hist{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:2px;margin:6px -4px 0;padding:0 4px}
+.hist h3{margin:8px 8px 6px;font-size:12px;font-weight:500;color:var(--mute)}
+.hist p{margin:8px;color:var(--mute);font-size:13px}
+.hi{display:flex;align-items:center;gap:4px;border-radius:10px;padding-right:4px}
+.hi:hover,.hi.on{background:var(--panel2)}
+.hi>button:first-child{flex:1;text-align:left;padding:9px 10px;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.hi .del{opacity:0;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:var(--mute)}
+.hi:hover .del,.hi .del:focus-visible{opacity:1}
+.hi .del:hover{color:#ff7b86}
+.foot{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:4px}
+.row{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;font-size:14px;color:var(--ink);width:100%;text-align:left}
+.row:hover{background:var(--panel2)}
+.av{width:32px;height:32px;border-radius:50%;background:var(--grad);display:grid;place-items:center;font-weight:600;font-size:13px;color:#fff;flex-shrink:0}
+.row small{display:block;color:var(--mute);font-size:12px;line-height:1.2}
+/* main */
+.main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative;background:radial-gradient(900px 420px at 50% -8%,rgba(122,107,255,.13),transparent 70%),var(--bg)}
+.top{display:flex;align-items:center;gap:6px;padding:10px 14px}
+.top .t{flex:1;text-align:center;font-size:14px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scroll{flex:1;overflow-y:auto;padding:8px 16px 24px}
+.col{max-width:760px;margin:0 auto}
+.msg{display:flex;gap:12px;margin:22px 0;animation:in .3s ease both}
+.msg.user{justify-content:flex-end}
+.bub{background:var(--user);border:1px solid var(--line);padding:10px 16px;border-radius:18px 18px 4px 18px;max-width:82%;white-space:pre-wrap;overflow-wrap:anywhere}
+.ai .logo{width:30px;height:30px;flex-shrink:0;margin-top:2px}
+.ai .tx{white-space:pre-wrap;overflow-wrap:anywhere;padding-top:2px}
+.notice{display:flex;gap:10px;align-items:flex-start;border:1px solid color-mix(in srgb,var(--warn) 40%,transparent);background:color-mix(in srgb,var(--warn) 9%,transparent);color:var(--ink);padding:12px 14px;border-radius:12px;font-size:14px}
+.notice svg{color:var(--warn);margin-top:2px}
+.dots{display:flex;gap:5px;padding:12px 0}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--grad);animation:b 1s infinite ease-in-out}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-6px);opacity:1}}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.hero{flex:1;overflow-y:auto;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:16px;gap:22px;animation:in .6s ease both}
+.hero .big{width:56px;height:56px}
+.hero h1{margin:0;font-size:clamp(26px,4.4vw,38px);font-weight:600;letter-spacing:-.02em;text-align:center;line-height:1.2}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;width:100%;max-width:760px}
+.card{text-align:left;padding:14px 16px;border:1px solid var(--line);background:var(--panel);border-radius:14px;transition:border-color .15s,background .15s,transform .15s}
+.card:hover{border-color:var(--blue);background:var(--panel2);transform:translateY(-2px)}
+.card b{display:block;font-size:14px;font-weight:600}
+.card span{font-size:13px;color:var(--mute)}
+/* composer */
+.comp{width:100%;max-width:760px;padding:0 16px}
+.hero .comp{padding:0}
+.box{display:flex;align-items:flex-end;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:10px 10px 10px 18px;box-shadow:0 10px 40px -18px rgba(90,110,255,.45);transition:border-color .15s}
+.box:focus-within{border-color:var(--blue)}
+.box textarea{flex:1;background:none;border:0;outline:0;resize:none;max-height:200px;padding:7px 0;line-height:1.5}
+.box textarea::placeholder{color:var(--mute)}
+.send{width:38px;height:38px;border-radius:12px;background:var(--grad);color:#fff;display:grid;place-items:center;transition:opacity .15s,transform .1s}
+.send:disabled{opacity:.35;cursor:not-allowed}
+.send:not(:disabled):hover{transform:scale(1.05)}
+.note{text-align:center;color:var(--mute);font-size:12px;margin:10px 0 14px}
+.bottom{display:flex;flex-direction:column;align-items:center}
+/* modal */
+.ov{position:fixed;inset:0;background:rgba(5,7,14,.6);backdrop-filter:blur(4px);display:grid;place-items:center;z-index:50;padding:16px;animation:in .2s ease both}
+.modal{width:min(480px,100%);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;max-height:90%;overflow:auto}
+.modal h2{margin:0;font-size:18px}
+.mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.sec{padding:14px 0;border-top:1px solid var(--line)}
+.sec h4{margin:0 0 4px;font-size:14px}
+.sec p{margin:0 0 10px;color:var(--mute);font-size:13px}
+.seg{display:inline-flex;background:var(--panel2);border-radius:12px;padding:3px}
+.seg button{padding:7px 16px;border-radius:9px;font-size:13px;color:var(--mute)}
+.seg button.on{background:var(--bg);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:4px 10px;border-radius:99px;background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn)}
+.danger{border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:13px;color:#ff7b86}
+.danger:hover{background:var(--panel2)}
+.scrim{display:none}
+@media (max-width:860px){
+  .side{position:fixed;inset:0 auto 0 0;z-index:40;width:284px;transform:translateX(-100%);transition:transform .25s ease;padding-top:env(safe-area-inset-top,0px)}
+  .side.closed{width:284px;border-right-color:var(--line)}
+  .side.open{transform:none}
+  .scrim{display:block;position:fixed;inset:0;background:rgba(5,7,14,.55);backdrop-filter:blur(2px);z-index:35;opacity:0;pointer-events:none;transition:opacity .35s ease}.scrim.show{opacity:1;pointer-events:auto}
+  .cards{grid-template-columns:1fr}
+
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* polish */
+:root{--ring:0 0 0 4px rgba(91,140,255,.16);--ease:cubic-bezier(.22,1,.36,1)}
+body{font-size:15.5px;line-height:1.65;letter-spacing:-.005em}
+.main{background:radial-gradient(760px 380px at 50% -6%,rgba(122,107,255,.16),transparent 70%),radial-gradient(520px 320px at 88% 105%,rgba(91,140,255,.08),transparent 70%),var(--bg)}
+.side{transition:width .38s var(--ease),border-color .38s}
+.side-in{transition:opacity .28s ease;padding:16px 12px 12px}
+.side.closed .side-in{opacity:0}
+.side.open .side-in{transition-delay:.1s}
+.brand{font-size:17px;padding:2px 8px 10px;letter-spacing:.04em}
+.brand svg{filter:drop-shadow(0 0 8px rgba(122,107,255,.55))}
+.newbtn{box-shadow:0 8px 22px -10px rgba(110,110,255,.8);transition:transform .2s var(--ease),box-shadow .2s,filter .2s}
+.newbtn:hover{transform:translateY(-1px);box-shadow:0 12px 26px -10px rgba(110,110,255,.95)}
+.hi,.row{transition:background .18s,transform .2s var(--ease)}
+.hi:hover,.row:hover{transform:translateX(2px)}
+.hi.on{background:linear-gradient(90deg,rgba(91,140,255,.16),rgba(154,107,255,.07));box-shadow:inset 2px 0 0 var(--blue)}
+.ib{transition:background .18s,color .18s,transform .2s var(--ease)}
+.ib:hover{transform:scale(1.06)}.ib:active{transform:scale(.94)}
+.top .t{font-weight:500;color:var(--ink);opacity:.8}
+.scroll{padding:12px 20px 32px}
+.msg{margin:0;padding:18px 0}
+.msg.user{padding:12px 0}
+.bub{background:linear-gradient(135deg,rgba(91,140,255,.22),rgba(154,107,255,.2));border:1px solid rgba(130,130,255,.28);border-radius:20px 20px 6px 20px;padding:12px 18px;box-shadow:0 8px 24px -16px rgba(91,110,255,.7)}
+.ai{gap:14px}
+.ai .logo{width:34px;height:34px;padding:6px;border-radius:11px;background:var(--panel);border:1px solid var(--line);margin-top:0}
+.ai .body{min-width:0;flex:1}
+.ai .who{font-size:12.5px;font-weight:600;color:var(--mute);margin-bottom:2px;letter-spacing:.02em}
+.ai .tx{line-height:1.75;padding-top:0}
+.dots{padding:8px 0}
+.hero{justify-content:flex-start;gap:26px;padding:20px 16px 28px}
+.hero>:first-child{margin-top:auto}.hero>:last-child{margin-bottom:auto}
+.hero .big{width:60px;height:60px;filter:drop-shadow(0 0 22px rgba(130,110,255,.6));animation:float 6s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-5px)}}
+.hero h1{font-size:clamp(28px,5vw,42px);font-weight:600;letter-spacing:-.03em;line-height:1.15;max-width:560px}
+.box{border-radius:24px;padding:12px 12px 12px 20px;background:color-mix(in srgb,var(--panel) 88%,transparent);backdrop-filter:blur(10px);box-shadow:0 18px 50px -24px rgba(100,110,255,.6);transition:border-color .2s,box-shadow .2s}
+.box:focus-within{border-color:rgba(120,140,255,.7);box-shadow:var(--ring),0 18px 50px -20px rgba(100,110,255,.8)}
+.box textarea{font-size:16px;padding:6px 0}
+.send{width:40px;height:40px;border-radius:50%;box-shadow:0 6px 16px -6px rgba(110,110,255,.9)}
+.note{margin:10px 0 16px}
+.cards{gap:12px}
+.card{display:flex;gap:14px;align-items:flex-start;padding:16px;border-radius:16px;transition:transform .25s var(--ease),border-color .2s,box-shadow .25s,background .2s}
+.card:hover{transform:translateY(-3px);border-color:rgba(130,140,255,.55);box-shadow:0 16px 34px -20px rgba(100,110,255,.75)}
+.card:active{transform:translateY(-1px) scale(.99)}
+.card .ct{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(135deg,rgba(91,140,255,.2),rgba(154,107,255,.2));color:var(--blue);flex-shrink:0}
+.card .tt{min-width:0;font-size:inherit;color:inherit}
+.card .tt>span{display:block;font-size:13px;line-height:1.45;color:var(--mute)}
+.card b{font-size:14.5px;margin-bottom:2px;color:var(--ink)}
+@media (max-width:860px){
+  .side{transition:transform .4s var(--ease),box-shadow .4s;box-shadow:none}
+  .side.open{box-shadow:24px 0 60px -20px rgba(0,0,0,.6)}
+  .side.closed .side-in{opacity:1}
+  .ib{width:44px;height:44px}
+  .scroll{padding:8px 14px 24px}
+  .hero{padding:12px 14px 20px;gap:20px}
+  .hero h1{font-size:28px}
+  .cards{gap:10px}
+  .card{padding:14px}
+  .comp{padding:0 12px}.hero .comp{padding:0}
+  .bub{max-width:90%}
+  .ai{gap:10px}.ai .logo{width:30px;height:30px;padding:5px}
+  .modal{padding:18px;border-radius:16px}
+}
+@media (hover:none){.hi .del{opacity:1}.card:hover,.hi:hover,.row:hover,.newbtn:hover,.ib:hover{transform:none}}
+@supports (height:100dvh){html,body{height:100dvh}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
+<script>
+const {useState,useEffect,useRef}=React;
+const html=htm.bind(React.createElement);
+const read=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const uid=()=>Math.random().toString(36).slice(2,10);
+const isMobile=()=>window.innerWidth<=860;
+
+/* ───────── services/aiClient ─────────
+   The single integration point for a real AI backend. Receives the chat as
+   [{role:"user"|"assistant", content}] and must resolve to the reply text.
+   Replace the body with a call to your own server, for example:
+     const r = await fetch("/api/chat",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messages}),signal});
+     return (await r.json()).reply;
+   Keep provider keys on the server, never in this file. */
+const AIClient={
+  async send(messages,{signal}={}){
+    let r;
+    try{r=await fetch("/api/chat",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messages}),signal})}
+    catch(e){if(e.name==="AbortError")throw e;throw new Error("Can’t reach the NOVA AI server. Make sure it’s running, then try again.")}
+    let data=null;try{data=await r.json()}catch(e){}
+    if(!r.ok)throw new Error((data&&data.error)||"The server returned an error ("+r.status+"). Please try again.");
+    if(!data||!data.reply)throw new Error("The AI returned an empty response. Please try again.");
+    return data.reply;
+  }
+};
+
+/* ───────── components ───────── */
+const PATHS={
+  menu:"M4 7h16M4 12h16M4 17h16",plus:"M12 5v14M5 12h14",x:"M6 6l12 12M18 6L6 18",send:"M12 19V5M6 11l6-6 6 6",
+  sun:"M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5",
+  moon:"M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z",
+  trash:"M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12",
+  sliders:"M4 7h9M17 7h3M4 17h3M11 17h9M13 7a2 2 0 1 0 4 0a2 2 0 1 0-4 0M7 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0",
+  alert:"M12 8v5M12 16.5v.5M10.3 3.9L2.6 17.5A2 2 0 0 0 4.3 20.5h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"
+};
+Object.assign(PATHS,{
+  compass:"M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M15.5 8.5l-2 5-5 2 2-5z",
+  bulb:"M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z",
+  pen:"M4 20l4-1 11-11-3-3L5 16zM14 6l3 3",
+  code:"M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"
+});
+const Icon=({n})=>html`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d=${PATHS[n]}/></svg>`;
+const Logo=({cls})=>html`<svg class=${cls||""} viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b8cff"/><stop offset="1" stop-color="#9a6bff"/></linearGradient></defs><path fill="url(#lg)" d="M12 1.5l2.4 7.1 7.1 2.4-7.1 2.4L12 20.5l-2.4-7.1L2.5 11l7.1-2.4z"/></svg>`;
+
+const SUGGESTIONS=[
+  {i:"compass",t:"Plan a trip",d:"Create a 5-day itinerary for Kyoto in spring"},
+  {i:"bulb",t:"Explain a concept",d:"Explain how neural networks learn, simply"},
+  {i:"pen",t:"Write something",d:"Draft a friendly email asking for a deadline extension"},
+  {i:"code",t:"Get unstuck on code",d:"Help me debug a JavaScript function that returns undefined"}
+];
+
+function Sidebar({open,setOpen,chats,activeId,onSelect,onNew,onDelete,onSettings}){
+  return html`
+  <div class=${"scrim"+(open?" show":"")} onClick=${()=>setOpen(false)}></div>
+  <aside class=${"side "+(open?"open":"closed")} aria-label="Sidebar" inert=${open?undefined:""}>
+    <div class="side-in">
+      <div class="brand"><${Logo}/>NOVA AI</div>
+      <button class="newbtn" onClick=${onNew}><${Icon} n="plus"/>New chat</button>
+      <nav class="hist" aria-label="Chat history">
+        <h3>Recent</h3>
+        ${chats.length===0&&html`<p>Your conversations will show up here.</p>`}
+        ${chats.map(c=>html`
+          <div class=${"hi"+(c.id===activeId?" on":"")} key=${c.id}>
+            <button onClick=${()=>onSelect(c.id)} title=${c.title}>${c.title}</button>
+            <button class="del" aria-label=${"Delete "+c.title} onClick=${()=>onDelete(c.id)}><${Icon} n="trash"/></button>
+          </div>`)}
+      </nav>
+      <div class="foot">
+        <button class="row" onClick=${onSettings}><${Icon} n="sliders"/>Settings</button>
+        <div class="row"><span class="av">G</span><span>Guest<small>Local session</small></span></div>
+      </div>
+    </div>
+  </aside>`;
+}
+
+function Composer({value,setValue,onSend,loading,inputRef}){
+  useEffect(()=>{const t=inputRef.current;if(t){t.style.height="auto";t.style.height=Math.min(t.scrollHeight,200)+"px"}},[value]);
+  const key=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();onSend()}};
+  return html`
+  <div class="comp">
+    <div class="box">
+      <textarea ref=${inputRef} rows="1" value=${value} placeholder="Message NOVA AI" aria-label="Message" onInput=${e=>setValue(e.target.value)} onKeyDown=${key}></textarea>
+      <button class="send" onClick=${onSend} disabled=${loading||!value.trim()} aria-label="Send message"><${Icon} n="send"/></button>
+    </div>
+    <p class="note">Enter to send · Shift+Enter for a new line</p>
+  </div>`;
+}
+
+function Message({m}){
+  if(m.role==="user")return html`<div class="msg user"><div class="bub">${m.text}</div></div>`;
+  if(m.role==="notice")return html`<div class="msg"><div class="notice" role="status"><${Icon} n="alert"/><span>${m.text}</span></div></div>`;
+  return html`<div class="msg ai"><${Logo} cls="logo"/><div class="body"><div class="who">NOVA AI</div><div class="tx">${m.text}</div></div></div>`;
+}
+
+function Settings({theme,setTheme,onClear,onClose}){
+  useEffect(()=>{const f=e=>e.key==="Escape"&&onClose();window.addEventListener("keydown",f);return()=>window.removeEventListener("keydown",f)},[]);
+  return html`
+  <div class="ov" onClick=${onClose}>
+    <div class="modal" role="dialog" aria-modal="true" aria-label="Settings" onClick=${e=>e.stopPropagation()}>
+      <div class="mh"><h2>Settings</h2><button class="ib" onClick=${onClose} aria-label="Close settings"><${Icon} n="x"/></button></div>
+      <div class="sec"><h4>Appearance</h4><p>Choose how NOVA AI looks.</p>
+        <div class="seg">${["dark","light"].map(t=>html`<button key=${t} class=${theme===t?"on":""} onClick=${()=>setTheme(t)}>${t==="dark"?"Dark":"Light"}</button>`)}</div></div>
+      <div class="sec"><h4>AI backend</h4><p>Replies are generated on the server. Your API key never reaches the browser.</p><span class="pill">Server-side</span></div>
+      <div class="sec"><h4>Data</h4><p>Chats are stored only in this browser.</p><button class="danger" onClick=${onClear}>Delete all chats</button></div>
+    </div>
+  </div>`;
+}
+
+function App(){
+  const [theme,setTheme]=useState(()=>read("nova:theme","dark"));
+  const [chats,setChats]=useState(()=>read("nova:chats",[]));
+  const [activeId,setActiveId]=useState(null);
+  const [open,setOpen]=useState(()=>!isMobile());
+  const [draft,setDraft]=useState("");
+  const [loading,setLoading]=useState(false);
+  const [showSet,setShowSet]=useState(false);
+  const inputRef=useRef(null),endRef=useRef(null),abortRef=useRef(null);
+  const active=chats.find(c=>c.id===activeId);
+  const msgs=active?active.messages:[];
+
+  useEffect(()=>{document.documentElement.dataset.theme=theme;write("nova:theme",theme)},[theme]);
+  useEffect(()=>{write("nova:chats",chats)},[chats]);
+  useEffect(()=>{if(endRef.current)endRef.current.scrollIntoView({behavior:"smooth",block:"end"})},[msgs.length,loading]);
+  useEffect(()=>{if(inputRef.current)inputRef.current.focus()},[activeId,msgs.length===0]);
+
+  const stop=()=>{if(abortRef.current)abortRef.current.abort();setLoading(false)};
+  const newChat=()=>{stop();setActiveId(null);setDraft("");if(isMobile())setOpen(false)};
+  const select=id=>{stop();setActiveId(id);if(isMobile())setOpen(false)};
+  const remove=id=>{if(id===activeId){stop();setActiveId(null)}setChats(cs=>cs.filter(c=>c.id!==id))};
+  const clearAll=()=>{stop();setChats([]);setActiveId(null);setShowSet(false)};
+
+  async function send(){
+    const text=draft.trim();if(!text||loading)return;
+    const id=activeId||uid();
+    const um={id:uid(),role:"user",text};
+    setChats(cs=>cs.some(c=>c.id===id)
+      ?cs.map(c=>c.id===id?{...c,messages:[...c.messages,um]}:c)
+      :[{id,title:text.slice(0,42),messages:[um]},...cs]);
+    setActiveId(id);setDraft("");setLoading(true);
+    const history=[...msgs,um].filter(m=>m.role!=="notice").map(m=>({role:m.role,content:m.text}));
+    const ctl=new AbortController();abortRef.current=ctl;
+    let reply;
+    try{reply={id:uid(),role:"assistant",text:await AIClient.send(history,{signal:ctl.signal})}}
+    catch(e){if(ctl.signal.aborted)return;reply={id:uid(),role:"notice",text:e.message||"Something went wrong."}}
+    setChats(cs=>cs.map(c=>c.id===id?{...c,messages:[...c.messages,reply]}:c));
+    setLoading(false);
+  }
+
+  const composer=html`<${Composer} value=${draft} setValue=${setDraft} onSend=${send} loading=${loading} inputRef=${inputRef}/>`;
+  return html`
+  <div class="app">
+    <${Sidebar} open=${open} setOpen=${setOpen} chats=${chats} activeId=${activeId} onSelect=${select} onNew=${newChat} onDelete=${remove} onSettings=${()=>setShowSet(true)}/>
+    <main class="main">
+      <header class="top">
+        <button class="ib" onClick=${()=>setOpen(!open)} aria-label=${open?"Close sidebar":"Open sidebar"} aria-expanded=${open}><${Icon} n="menu"/></button>
+        <div class="t">${active?active.title:"NOVA AI"}</div>
+        <button class="ib" onClick=${()=>setTheme(theme==="dark"?"light":"dark")} aria-label="Toggle light and dark mode"><${Icon} n=${theme==="dark"?"sun":"moon"}/></button>
+      </header>
+      ${msgs.length===0?html`
+        <section class="hero">
+          <${Logo} cls="big"/>
+          <h1>What can I help you with today?</h1>
+          ${composer}
+          <div class="cards">${SUGGESTIONS.map(s=>html`
+            <button class="card" key=${s.t} onClick=${()=>{setDraft(s.d);if(inputRef.current)inputRef.current.focus()}}><span class="ct"><${Icon} n=${s.i}/></span><span class="tt"><b>${s.t}</b><span>${s.d}</span></span></button>`)}
+          </div>
+        </section>`:html`
+        <div class="scroll"><div class="col">
+          ${msgs.map(m=>html`<${Message} key=${m.id} m=${m}/>`)}
+          ${loading&&html`<div class="msg ai" role="status" aria-label="NOVA AI is responding"><${Logo} cls="logo"/><div class="body"><div class="who">NOVA AI</div><div class="dots"><i></i><i></i><i></i></div></div></div>`}
+          <div ref=${endRef}></div>
+        </div></div>
+        <div class="bottom">${composer}</div>`}
+    </main>
+    ${showSet&&html`<${Settings} theme=${theme} setTheme=${setTheme} onClear=${clearAll} onClose=${()=>setShowSet(false)}/>`}
+  </div>`;
+}
+ReactDOM.createRoot(document.getElementById("root")).render(html`<${App}/>`);
+</script>
+</body>
+</html>
