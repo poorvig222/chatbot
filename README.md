@@ -6,6 +6,8 @@
 
 The key lives only in `.env` on the server. The browser talks to `/api/chat`, and the server calls Groq. The default model is `openai/gpt-oss-120b`; set `GROQ_MODEL` only if you want to use another currently supported model.
 
+NOVA opens with a warm cream-and-coral theme. Use the sun/moon button in the header to switch between light and dark appearances; the choice is saved in this browser.
+
 ## Deploy on Render
 
 1. Create a Groq API key at https://console.groq.com/keys. Keep it private.
