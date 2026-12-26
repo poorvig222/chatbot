@@ -11,7 +11,7 @@ try {
 
 const PORT = process.env.PORT || 3000;
 const BASE = (process.env.GROQ_BASE_URL || "https://api.groq.com/openai/v1").replace(/\/+$/, "");
-const MODEL = process.env.GROQ_MODEL || "llama-3.3-70b-versatile";
+const MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
 const SYSTEM = "You are NOVA AI, a helpful, accurate and concise assistant. Use the earlier messages in the conversation to understand follow-up questions. If you are unsure, say so instead of guessing.";
 const MAX_MESSAGES = 40, MAX_CHARS = 8000, WINDOW_MS = 60_000, MAX_REQ = 20;
 
